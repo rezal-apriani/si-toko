@@ -2,8 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use app\Enums\Role;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'role', 'is_active', 'phone'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -33,8 +32,9 @@ class User extends Authenticatable
         ];
     }
 
-    // Memeriksa apakah pengguna memiliki salah satu role yang diberikan.
-
+    /**
+     * Memeriksa apakah pengguna memiliki salah satu role.
+     */
     public function hasRole(Role ...$roles): bool
     {
         return in_array($this->role, $roles, true);

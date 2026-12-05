@@ -10,14 +10,14 @@ abstract class Controller
     /**
      * Menampilkan daftar produk beserta kategorinya, 10 data per halaman.
      */
-    public function index(): View
-    {
-        $products = Product::with('category')
-            ->orderBy('name')
-            ->paginate(10);
+    // public function index(): View
+    // {
+    //     $products = Product::with('category')
+    //         ->orderBy('name')
+    //         ->paginate(10);
 
-        return view('products.index', [
-            'products' => $products,
-        ]);
-    }
+    //     return view('products.index', [
+    //         'products' => $products,
+    //     ]);
+    // }
 }

@@ -16,7 +16,7 @@ class Category extends Model
     use HasFactory, SoftDeletes;
 
     // Satu kategori memiliki banyak produk.
-    public function product(): HasMany
+    public function products(): HasMany
     {
         return $this->hasMany(Product::class);
     }
