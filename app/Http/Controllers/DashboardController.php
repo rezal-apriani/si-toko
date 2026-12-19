@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Role;
+use App\Enums\SaleStatus;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Product;
+use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -21,7 +23,7 @@ class DashboardController extends Controller
     {
         return match ($request->user()->role) {
             Role::Admin => $this->admin(),
-            Role::Petugas => $this->petugas(),
+            Role::Petugas => $this->petugas($request->user()),
             Role::Pimpinan => $this->pimpinan(),
         };
     }
@@ -33,7 +35,8 @@ class DashboardController extends Controller
     {
         return view('dashboard.admin', [
             ...$this->summary(),
-            'usersPerRole' => User::query()->toBase()
+            'usersPerRole' => User::query()
+                ->toBase()
                 ->select('role')
                 ->selectRaw('count(*) as total')
                 ->groupBy('role')
@@ -45,12 +48,29 @@ class DashboardController extends Controller
     }
 
     /**
-     * Dashboard petugas: fokus pada stok barang.
+     * Dashboard petugas: transaksi miliknya hari ini dan stok barang.
      */
-    private function petugas(): View
+    private function petugas(User $user): View
     {
+        $todaySales = Sale::whereBelongsTo($user)
+            ->whereDate('sale_date', today());
+
         return view('dashboard.petugas', [
             ...$this->summary(),
+            'todayCount' => (clone $todaySales)
+                ->where('status', '!=', SaleStatus::Cancelled)
+                ->count(),
+            'todayPaid' => (float) (clone $todaySales)
+                ->where('status', SaleStatus::Paid)
+                ->sum('total'),
+            'pendingCount' => Sale::whereBelongsTo($user)
+                ->where('status', SaleStatus::Pending)
+                ->count(),
+            'latestSales' => Sale::whereBelongsTo($user)
+                ->with('customer')
+                ->latest('id')
+                ->limit(5)
+                ->get(),
             'lowStockProducts' => $this->lowStockProducts(),
         ]);
     }

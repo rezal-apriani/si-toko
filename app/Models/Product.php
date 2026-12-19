@@ -8,16 +8,20 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Override;
 
-#[Fillable(['category_id', 'code', 'name', 'unit', 'price', 'stock', 'image', 'decsription'])]
+#[Fillable(['category_id', 'code', 'name', 'unit', 'price', 'stock', 'image', 'description'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
     use HasFactory, SoftDeletes;
 
-    // #[Override]
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -26,11 +30,21 @@ class Product extends Model
         ];
     }
 
-    // setiap produk dimiliki oleh satu kategori
-    // withTrached() agar nama kategori tetap tampil walau kategorinya di-soft delete.
+    /**
+     * Setiap produk dimiliki oleh satu kategori.
+     * withTrashed() agar nama kategori tetap tampil walau kategorinya di-soft delete.
+     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class)->withTrashed();
+    }
+
+    /**
+     * Detail transaksi yang memuat produk ini.
+     */
+    public function saleItems(): HasMany
+    {
+        return $this->hasMany(SaleItem::class);
     }
 
     /**
@@ -39,6 +53,10 @@ class Product extends Model
      */
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn () => $this->image ? asset('storage/'.$this->image) : null);
+        return Attribute::get(
+            fn () => $this->image
+                ? asset('storage/'.$this->image)
+                : null
+        );
     }
 }

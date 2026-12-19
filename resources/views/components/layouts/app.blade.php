@@ -3,27 +3,27 @@
 
 @use('App\Enums\Role')
 @use('App\Models\Category')
+@use('App\Models\Customer')
 @use('App\Models\Product')
+@use('App\Models\Sale')
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+<html lang="id">
 
-    <title>{{ $title }} | {{ config('app.name') }}</title>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ $title }} - {{ config('app.name') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-body-tertiary d-flex flex-column min-vh-100">
-
-    {{-- Navbar --}}
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+<body>
+    <nav class="navbar navbar-expand-lg bg-white border-bottom">
         <div class="container">
-            <a class="navbar-brand fw-semibold" href="{{ route('dashboard') }}">
-                <i class="bi bi-shop me-1"></i>
+
+            <a class="navbar-brand fw-bold" href="{{ route('dashboard') }}">
                 {{ config('app.name') }}
             </a>
 
@@ -31,23 +31,23 @@
                 class="navbar-toggler"
                 type="button"
                 data-bs-toggle="collapse"
-                data-bs-target="#menuUtama"
-                aria-controls="menuUtama"
+                data-bs-target="#navbarContent"
+                aria-controls="navbarContent"
                 aria-expanded="false"
-                aria-label="Buka menu"
+                aria-label="Toggle navigation"
             >
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="collapse navbar-collapse" id="menuUtama">
-                <ul class="navbar-nav me-auto">
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
                     {{-- Dashboard --}}
                     <li class="nav-item">
                         <a
-                            @class(['nav-link', 'active' => request()->routeIs('dashboard')])
+                            class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
                             href="{{ route('dashboard') }}"
                         >
-                            <i class="bi bi-speedometer2 me-1"></i>
                             Dashboard
                         </a>
                     </li>
@@ -56,10 +56,9 @@
                     @can('viewAny', Product::class)
                         <li class="nav-item">
                             <a
-                                @class(['nav-link', 'active' => request()->routeIs('products.*')])
+                                class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}"
                                 href="{{ route('products.index') }}"
                             >
-                                <i class="bi bi-box-seam me-1"></i>
                                 Produk
                             </a>
                         </li>
@@ -69,108 +68,121 @@
                     @can('viewAny', Category::class)
                         <li class="nav-item">
                             <a
-                                @class(['nav-link', 'active' => request()->routeIs('categories.*')])
+                                class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}"
                                 href="{{ route('categories.index') }}"
                             >
-                                <i class="bi bi-tags me-1"></i>
                                 Kategori
                             </a>
                         </li>
                     @endcan
 
-                    {{-- Manajemen Pengguna --}}
+                    {{-- Pengguna --}}
                     @if (auth()->user()->hasRole(Role::Admin))
                         <li class="nav-item">
                             <a
-                                @class(['nav-link', 'active' => request()->routeIs('users.*')])
+                                class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
                                 href="{{ route('users.index') }}"
                             >
-                                <i class="bi bi-people me-1"></i>
                                 Pengguna
                             </a>
                         </li>
                     @endif
 
-                    {{-- Menu Transaksi --}}
-                    <li class="nav-item">
-                        <span class="nav-link disabled" title="Dibuat pada Pertemuan 3">
-                            <i class="bi bi-cart me-1"></i>
-                            Transaksi
-                        </span>
-                    </li>
+                    {{-- Pelanggan --}}
+                    @can('viewAny', Customer::class)
+                        <li class="nav-item">
+                            <a
+                                class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"
+                                href="{{ route('customers.index') }}"
+                            >
+                                Pelanggan
+                            </a>
+                        </li>
+                    @endcan
 
-                    {{-- Menu Laporan --}}
+                    {{-- Transaksi --}}
+                    @can('viewAny', Sale::class)
+                        <li class="nav-item">
+                            <a
+                                class="nav-link {{ request()->routeIs('sales.*') ? 'active' : '' }}"
+                                href="{{ route('sales.index') }}"
+                            >
+                                Transaksi
+                            </a>
+                        </li>
+                    @endcan
+
+                    {{-- Laporan --}}
                     <li class="nav-item">
-                        <span class="nav-link disabled" title="Dibuat pada Pertemuan 4">
-                            <i class="bi bi-file-earmark-text me-1"></i>
+                        <a class="nav-link" href="#">
                             Laporan
-                        </span>
-                    </li>
-                </ul>
-
-                {{-- User Dropdown --}}
-                <ul class="navbar-nav">
-                    <li class="nav-item dropdown">
-                        <a
-                            class="nav-link dropdown-toggle"
-                            href="#"
-                            role="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                        >
-                            <i class="bi bi-person-circle me-1"></i>
-                            {{ auth()->user()->name }}
-
-                            <span class="badge text-bg-light ms-1">
-                                {{ auth()->user()->role->label() }}
-                            </span>
                         </a>
-
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li>
-                                <a class="dropdown-item" href="{{ route('profile.edit') }}">
-                                    <i class="bi bi-person-gear me-1"></i>
-                                    Profil Saya
-                                </a>
-                            </li>
-
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-
-                                    <button type="submit" class="dropdown-item text-danger">
-                                        <i class="bi bi-box-arrow-right me-1"></i>
-                                        Keluar
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
                     </li>
+
                 </ul>
+
+                {{-- Menu Pengguna --}}
+                <div class="dropdown">
+                    <button
+                        class="btn btn-outline-secondary dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        {{ auth()->user()->name }}
+                        <span class="text-body-secondary">
+                            ({{ auth()->user()->role->label() }})
+                        </span>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+
+                        <li>
+                            <a
+                                class="dropdown-item"
+                                href="{{ route('profile.edit') }}"
+                            >
+                                Profil Saya
+                            </a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <li>
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+
+                                <button
+                                    type="submit"
+                                    class="dropdown-item text-danger"
+                                >
+                                    Keluar
+                                </button>
+                            </form>
+                        </li>
+
+                    </ul>
+                </div>
             </div>
         </div>
     </nav>
 
-    {{-- Main Content --}}
-    <main class="container py-4 flex-grow-1">
-        <h1 class="h3 mb-4">{{ $title }}</h1>
-
-        <x-flash />
+    <main class="container py-4">
+        <h1 class="h3 mb-4">
+            {{ $title }}
+        </h1>
 
         {{ $slot }}
     </main>
 
-    {{-- Footer --}}
     <footer class="border-top bg-white py-3">
         <div class="container text-center text-body-secondary small">
             &copy; {{ date('Y') }} {{ config('app.name') }}
             &middot; Praktikum Laravel 13
         </div>
     </footer>
-
 </body>
+
 </html>
